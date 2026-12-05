@@ -1,0 +1,5 @@
+model,median_APE_%,total_error_%,R2_on_log,train_seconds,train_energy_Wh,train_co2_mg,predict_co2_mg_per_1000_lines,breakeven_reduction_%
+linear_ridge,9.9,-1.63,0.991,0.865,0.000573,0.3841,0.01785,3.28e-11
+gb_small,11.1,-8.24,0.9889,0.448,0.001081,0.7242,0.03455,6.2e-11
+gb_full,10.5,-1.59,0.99,3.684,0.020314,13.6127,0.08479,1.05e-09
+xgboost,10.5,-1.79,0.9898,1.207,0.005076,3.4018,0.02748,2.63e-10

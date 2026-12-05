@@ -1,0 +1,59 @@
+{
+  "model_name": "linear_ridge",
+  "factors": {
+    "STEEL": {
+      "unit": "KG",
+      "ef": 2.0
+    },
+    "ALUMINIUM": {
+      "unit": "KG",
+      "ef": 8.0
+    },
+    "PLASTIC": {
+      "unit": "KG",
+      "ef": 3.0
+    },
+    "PAPER": {
+      "unit": "KG",
+      "ef": 1.2
+    },
+    "ELECTRONIC": {
+      "unit": "EA",
+      "ef": 25.0
+    },
+    "CHEMICAL": {
+      "unit": "L",
+      "ef": 2.5
+    },
+    "FOOD": {
+      "unit": "KG",
+      "ef": 1.8
+    },
+    "TEXTILE": {
+      "unit": "M",
+      "ef": 6.0
+    },
+    "PACKAGING": {
+      "unit": "EA",
+      "ef": 0.15
+    },
+    "FUEL": {
+      "unit": "L",
+      "ef": 2.7
+    }
+  },
+  "evaluation_metrics": {
+    "model": "linear_ridge",
+    "median_APE_%": 9.9,
+    "total_error_%": -1.63,
+    "R2_on_log": 0.991,
+    "train_seconds": 0.865,
+    "train_energy_Wh": 0.000573,
+    "train_co2_mg": 0.3841,
+    "predict_co2_mg_per_1000_lines": 0.01785,
+    "breakeven_reduction_%": 3.28e-11
+  },
+  "selection_rule": "lowest training CO2 within 1.0 pp of best median error",
+  "trained_on_lines": 8918,
+  "data_note": "SYNTHETIC data; factors are illustrative placeholders"
+}
