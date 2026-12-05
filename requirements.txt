@@ -1,0 +1,22 @@
+# Core data processing
+pandas
+numpy
+
+# Machine learning
+scikit-learn
+
+# API
+fastapi
+uvicorn
+
+# Dashboard
+streamlit
+
+# Green AI measurement
+codecarbon
+
+# Experiment tracking
+mlflow
+
+# Testing
+pytest
