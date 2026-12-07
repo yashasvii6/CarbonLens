@@ -2,19 +2,21 @@
 
 [![CI](https://github.com/yashasvii6/CarbonLens/actions/workflows/ci.yml/badge.svg)](https://github.com/yashasvii6/CarbonLens/actions/workflows/ci.yml)
 
-**A small machine-learning project that estimates the carbon behind a purchase order, and keeps an honest receipt for what the estimating itself costs.**
+**What if every AI model had to show its carbon receipt?**
+CarbonLens estimates the emissions behind purchase orders and tracks what the estimating itself costs, so accuracy and carbon sit side by side.
 
-> **A gentle disclaimer, up front:** CarbonLens is a student project. Every record in it is synthetic, and the emission factors are illustrative placeholders. It demonstrates that the pipeline works. It does not describe any real company's footprint.
+*Built on synthetic, SAP-style data with illustrative emission factors, so the whole pipeline is open, shareable and reproducible.*
 
-## The story in one minute
+## ✨ Highlights
 
-Every purchase has a hidden carbon price: the steel, the laptops, the cardboard boxes. Companies keep the evidence in purchasing tables, and I wanted to see how far machine learning could read that evidence.
+- **Reads SAP-style purchasing tables** (EKKO, EKPO, MARA, MAKT, LFA1) and estimates the emissions of every purchase-order line.
+- **Weighs the AI itself.** CodeCarbon and MLflow record the energy and CO₂ of training and running each model.
+- **Chooses a model with a carbon-aware rule:** the greenest one that stays within one percentage point of the best accuracy.
+- **Ships like a real service:** FastAPI, nine automated tests, a Docker image, GitHub Actions CI, and a Streamlit dashboard.
 
-Then a second question tugged at me, one that most projects politely skip: **what does the AI itself cost?** Training a model draws electricity, and electricity has a carbon price too. So CarbonLens weighs both on the same scale: how accurate each model is, and how much carbon it took to teach it.
+## 📊 The headline result
 
-## The plot twist
-
-Four models went head to head. They finished nearly neck and neck on accuracy, and nowhere near each other on appetite:
+Four models went head to head. They finished almost neck and neck on accuracy, and nowhere near each other on carbon:
 
 | Model | Typical error per line | Carbon to train (one fit) | Carbon per 1,000 predictions |
 |---|---|---|---|
@@ -23,23 +25,21 @@ Four models went head to head. They finished nearly neck and neck on accuracy, a
 | xgboost | 10.5% | 3.40 mg | 0.027 mg |
 | gb_full | 10.5% | 13.61 mg | 0.085 mg |
 
-The hungriest model consumed roughly **35 times** the carbon of the leanest, for no gain in accuracy. Readings come from CodeCarbon, using an estimate of India's power grid, on a single laptop. Each model studied older orders and was then graded on 2026 orders it had never seen.
+The hungriest model used about **35× the carbon** of the leanest one, with no gain in accuracy. Models learned from earlier orders and were graded on 2026 orders they had never seen. Readings come from CodeCarbon, using an estimate of India's power grid, on one laptop. Because the synthetic data has a tidy structure, simple models shine here; messier real data may shuffle the leaderboard.
 
-The API serves whichever model wins a simple, fair rule: *the lowest-carbon model that stays within one percentage point of the best accuracy.* Today, that is `linear_ridge`.
-
-**Does the AI earn back its own carbon?** At this scale, comfortably. The models' footprint is a vanishing sliver of the emissions they estimate (about 3e-11 % to 1e-9 %). Bigger models, vast volumes, or constant retraining would change that arithmetic.
+**Does the AI earn back its own carbon?** At this scale, comfortably: the models' footprint is a vanishing sliver (about 3e-11 % to 1e-9 %) of the emissions they estimate. Bigger models, huge volumes, or constant retraining would change that arithmetic, which is exactly why it's worth measuring.
 
 ![Accuracy versus carbon cost](reports/accuracy_vs_carbon.png)
 
-*The vertical axis is zoomed in on purpose, so every dot sits within about a percentage point of the rest. The real drama is the horizontal gap.*
+*The vertical axis is zoomed in on purpose. The story is the horizontal gap.*
 
-## A quick tour
+## 👀 A quick tour
 
 | The estimator | The green benchmark | The API docs |
 |---|---|---|
 | ![Estimator](docs/images/estimator.png) | ![Green AI benchmark](docs/images/green_benchmark.png) | ![API docs](docs/images/api_docs.png) |
 
-## Under the hood
+## 🛠️ How it works
 
 ```
  generate_data.py ──► SAP-style tables (LFA1, MARA, MAKT, EKKO, EKPO)
@@ -56,11 +56,11 @@ The API serves whichever model wins a simple, fair rule: *the lowest-carbon mode
  Streamlit dashboard
 ```
 
-- **The data.** A script of mine builds simplified versions of five SAP purchasing tables. The "true" emissions come from hidden factors (a vendor-country multiplier plus noise) and live in their own file, so the models never glimpse the formula behind their answers.
-- **The split.** Time decides it. Models learn from earlier orders and are graded on later ones, the way real life would grade them.
+- **The data.** A script builds simplified versions of five SAP purchasing tables. The "true" emissions come from hidden factors (a vendor-country multiplier plus noise) and live in their own file, so the models never see the formula behind their answers.
+- **The split.** Time decides it: models learn from earlier orders and are graded on later ones, the way real life would grade them.
 - **The pick.** `train_final.py` reads the measured results and applies the one-point rule. The choice and its reasoning are saved in `models/model_card.json`.
 
-## Kick the tires
+## 🚀 Try it yourself
 
 Two Python environments, kept apart on purpose: a roomy one for experiments (MLflow, CodeCarbon, XGBoost) and a lean one for the API.
 
@@ -96,7 +96,7 @@ POST /predict
  "LAND1": "IN", "WERKS": "1000", "month": 6}
 ```
 
-## What lives where
+## 🗂️ What lives where
 
 ```
 src/data_gen/     the synthetic SAP-style data generator
@@ -109,24 +109,25 @@ reports/          measured results and charts
 DECISIONS.md      the reasoning behind the choices I made
 ```
 
-## The fine print (candidly)
+## 🔭 Scope and roadmap
 
-I would rather you heard these from me than found them yourself:
+**This version is a proof of concept.** It's built on synthetic data, uses placeholder emission factors, and follows a simplified SAP schema based on my own understanding of SAP's purchasing module (the field names haven't been checked against SAP's documentation). Energy readings are CodeCarbon estimates from single runs. That keeps every number reproducible and every claim in this README honest.
 
-- **The data is synthetic.** A script I wrote produced it, and it has none of the mess of real purchasing records: missing units, typos, eccentric vendors.
-- **The SAP part is a sketch.** Table and column names (EKKO, EKPO, MARA, LFA1, MAKT) come from my own understanding of SAP's purchasing module and have not been checked against SAP's documentation.
-- **The emission factors are placeholders.** They are illustrative, not published DEFRA or EPA figures, so every emission number here is an estimate.
-- **The simple model wins partly by design.** I generated emissions with a tidy multiplicative pattern and small price noise, which a linear model reads with ease. Real data could reshuffle the leaderboard.
-- **The energy readings are rough.** CodeCarbon estimates power draw from the machine and the grid, and the readings include a little start-and-stop overhead. Each number comes from a single run; repeating the runs and reporting the spread is on my to-do list.
+**Next on the roadmap:**
+- swap the placeholder factors for published public ones (DEFRA, EPA);
+- make the synthetic data messier: missing units, price swings, mislabelled materials;
+- repeat the energy measurements and report the spread;
+- cross-check the SAP field names against SAP's documentation;
+- put a live demo online.
 
-## Confessions and facepalms
+## 🧠 Lessons from the build
 
-- **The API tests blew up, and it wasn't my code.** Four API tests crashed with a TypeError from deep inside FastAPI's own telemetry module, while the five logic tests passed without drama. My guess is that MLflow's OpenTelemetry packages and FastAPI didn't get along in the same environment. It's only a guess, and I never proved it. A fresh environment with just the API packages passed all nine tests, so CarbonLens now lives in two: `.venv` for messy experiments and `.venv-api` for the service. Docker got a tiny, clean install list out of the deal.
-- **I edited one file in two places and Git called me out.** I changed `DECISIONS.md` on github.com, then pushed from my laptop. Git refused ("fetch first") because GitHub held a commit my computer had never seen. `git pull` settled it. Now I edit locally, and if I ever touch the website, I pull first.
-- **My models were suspiciously good.** Every model landed near 10% error with an R² close to 0.99. Naturally: I generated the data with a simple formula and a pinch of noise, so even a linear model can see straight through it. I keep the true emissions in a separate file so the models never peek, and I say plainly here that the accuracy comes from easy data.
-- **Smaller facepalms.** VS Code kept opening my entire user folder instead of the project, so Git insisted it wasn't a repository. I also pasted an old project's README over this one by accident (my Downloads folder had one lying around). Nothing was committed yet, so `git restore` undid it. New habit: `git status` before every commit.
+- **One environment is not enough.** Four API tests crashed with a TypeError from inside FastAPI's own telemetry code, while the five logic tests passed. My best guess is that MLflow's OpenTelemetry packages and FastAPI didn't get along in the same environment (a guess I never proved). A fresh environment with only the API packages passed all nine tests, so CarbonLens now lives in two: `.venv` for experiments and `.venv-api` for the service. Docker got a tiny, clean install list out of the deal.
+- **Edit in one place.** I changed `DECISIONS.md` on github.com, then pushed from my laptop, and Git rightly refused ("fetch first"). `git pull` settled it. Now I edit locally, and pull first if I ever touch the website.
+- **Results that look too good deserve a second look.** Every model landed near 10% error with an R² close to 0.99, because the data I generated follows a simple formula. I keep the true emissions in a separate file so the models never peek, and I say openly that the accuracy comes from tidy data.
+- **`git status` before every commit.** It saved me from a wrong README, a stray screenshot, and a project opened in the wrong folder. A small habit that earns its keep.
 
-## Standing on the shoulders of giants
+## 📚 Built on great work
 
 None of this is a new idea. People have been estimating supply-chain emissions with machine learning, and measuring what AI costs the planet, for a good while. This repository is my small, hands-on version of both, assembled from scratch to learn how the pieces fit.
 
@@ -138,6 +139,6 @@ None of this is a new idea. People have been estimating supply-chain emissions w
 - CodeCarbon, the energy tracker I used: https://codecarbon.io
 - Dataroots, on tracking carbon emissions during MLOps: https://medium.com/dataroots/tracking-carbon-emission-during-mlops-18331b7cabdf
 
-## About me
+## 👋 About me
 
 I'm Yashasvi Giduthuri, a computer science student at MGIT, Hyderabad. This is the project where I learned that a model's carbon bill is worth reading before you sign it.
