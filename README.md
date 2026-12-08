@@ -60,7 +60,7 @@ The hungriest model used about **35× the carbon** of the leanest one, with no g
 - **The split.** Time decides it: models learn from earlier orders and are graded on later ones, the way real life would grade them.
 - **The pick.** `train_final.py` reads the measured results and applies the one-point rule. The choice and its reasoning are saved in `models/model_card.json`.
 
-## 🚀 Try it yourself
+##  Try it yourself
 
 Two Python environments, kept apart on purpose: a roomy one for experiments (MLflow, CodeCarbon, XGBoost) and a lean one for the API.
 
