@@ -141,4 +141,4 @@ None of this is a new idea. People have been estimating supply-chain emissions w
 
 ##  About me
 
-I'm Yashasvi Giduthuri, a computer science student at MGIT, Hyderabad. This is the project where I learned that a model's carbon bill is worth reading before you sign it.
+I'm Yashasvi Giduthuri, a final-year computer science student in Hyderabad, India. This is the project where I learned that a model's carbon bill is worth reading before you sign it.
