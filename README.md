@@ -1,4 +1,4 @@
-# 🌍 CarbonLens
+# CarbonLens
 
 [![CI](https://github.com/yashasvii6/CarbonLens/actions/workflows/ci.yml/badge.svg)](https://github.com/yashasvii6/CarbonLens/actions/workflows/ci.yml)
 
